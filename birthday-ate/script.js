@@ -25,22 +25,25 @@ const PHOTOS = [
 ];
 
 const MESSAGE_TITLE = "Happy 23rd Birthday!";
-const MESSAGE_TEXT  = `happiest birthday to my love, my safe place, and one of the biggest blessings in my life! 🥹❤️
+const MESSAGE_TEXT  = `Happiest birthday to my love, my safe place, and one of the biggest blessings in my life! 🥹❤️
 
-i just want you to know how grateful i am to have you. thank you for always being there for me, for listening to me, understanding me, and staying by my side through everything. you're more than just a friend to me, you're someone i can always count on, someone who feels like home.
+I just want you to know how grateful I am to have you. Thank you for always being there for me, for listening to me, understanding me, and staying by my side through everything. You're more than just a friend to me; you're someone I can always count on, someone who feels like home.
 
-i hope life gives you all the happiness, love, and blessings that your heart deserves. may all your silent prayers come true, and may you never lose the beautiful person that you are. i also hope you never lose that sparkle in you, that light that makes you you, not even for a guy or anyone who comes into your life. never dim your light just to make someone else comfortable. always choose yourself, your happiness, and the things that make you shine.
+I hope life gives you all the happiness, love, and blessings that your heart deserves. May all your silent prayers come true, and may you never lose the beautiful person that you are. I also hope you never lose that sparkle in you, that light that makes you YOU, not even for a guy or anyone who comes into your life. Never dim your light just to make someone else comfortable. Always choose yourself, your happiness, and the things that make you shine.
 
-please know that i'll always be here for you, just as you've always been there for me. you deserve nothing but genuine love, happiness, and all the beautiful things life has to offer.
+Please know that I'll always be here for you, just as you've always been there for me. You deserve nothing but genuine love, happiness, and all the beautiful things life has to offer.
 
-enjoy your special day! i love you so much, my love! always remember that you have me, no matter what. happy birthday! ❤️🥂`;
-const MESSAGE_FROM  = "— from gracieeeeee";
+Enjoy your special day! I love you so much, my love! Always remember that you have someone in me, no matter what. Happy birthday! ❤️🥂`;
+const MESSAGE_FROM  = "— from me";
 
 const SONG_FILE  = "assets/song/song.mp3";
 const SONG_START = 98;
 
 const VIDEO_FILE  = "assets/video/video.mp4";
 const VIDEO_DELAY = 12000; // milliseconds after mawala lahat ng candles for the pop up ad
+
+const BLOW_FILE   = "assets/sound/blow.mp3"; // the real blowing sound
+const BLOW_VOLUME = 0.8;                       // how loud it is (0 to 1)
 
 const TOTAL_CANDLES = 23;
 const TOTAL_ROUNDS = 3; // blow out -> relight -> blow out -> relight -> blow out (last)
@@ -169,79 +172,149 @@ function updateCounter() {
 // blow-out sound
 let audioCtx = null;
 let noiseBuf = null;
+let master = null;
 
-function blowSound() {
-  try {
-    if (!audioCtx) {
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return;
-      audioCtx = new AC();
-      const len = Math.floor(audioCtx.sampleRate * 1.0);
-      noiseBuf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
-      const d = noiseBuf.getChannelData(0);
-      let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0, peak = 0;
-      for (let i = 0; i < len; i++) {
-        const w = Math.random() * 2 - 1;
-        b0 = 0.99886 * b0 + w * 0.0555179;
-        b1 = 0.99332 * b1 + w * 0.0750759;
-        b2 = 0.96900 * b2 + w * 0.1538520;
-        b3 = 0.86650 * b3 + w * 0.3104856;
-        b4 = 0.55000 * b4 + w * 0.5329522;
-        b5 = -0.7616 * b5 - w * 0.0168980;
-        d[i] = b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362;
-        b6 = w * 0.115926;
-        if (Math.abs(d[i]) > peak) peak = Math.abs(d[i]);
-      }
-      for (let i = 0; i < len; i++) d[i] /= peak;
+// sets up the audio once (on the first candle tap)
+function ensureAudio() {
+  if (!audioCtx) {
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return false;
+    audioCtx = new AC();
+  }
+  // iPhones: let web sounds play even when the silent switch is on
+  try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}
+
+  if (!master) {
+    // soft limiter: many quick taps can't add up into a harsh, clipping sound
+    master = audioCtx.createDynamicsCompressor();
+    master.threshold.value = -20;
+    master.knee.value = 24;
+    master.ratio.value = 6;
+    master.attack.value = 0.005;
+    master.release.value = 0.2;
+    master.connect(audioCtx.destination);
+  }
+
+  if (!noiseBuf) {
+    const len = Math.floor(audioCtx.sampleRate * 1.0);
+    noiseBuf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+    const d = noiseBuf.getChannelData(0);
+    let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0, peak = 0;
+    for (let i = 0; i < len; i++) {
+      const w = Math.random() * 2 - 1;
+      b0 = 0.99886 * b0 + w * 0.0555179;
+      b1 = 0.99332 * b1 + w * 0.0750759;
+      b2 = 0.96900 * b2 + w * 0.1538520;
+      b3 = 0.86650 * b3 + w * 0.3104856;
+      b4 = 0.55000 * b4 + w * 0.5329522;
+      b5 = -0.7616 * b5 - w * 0.0168980;
+      d[i] = b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362;
+      b6 = w * 0.115926;
+      if (Math.abs(d[i]) > peak) peak = Math.abs(d[i]);
     }
-    if (audioCtx.state === "suspended") audioCtx.resume();
+    for (let i = 0; i < len; i++) d[i] /= peak;
+  }
 
+  if (audioCtx.state === "suspended") {
+    const r = audioCtx.resume();
+    if (r && r.catch) r.catch(() => {});
+  }
+  return true;
+}
+
+// (backup only) made-up breath sound, used only if the real blow sound file can't be played
+// blowing on the candles: a soft, airy exhale (no steady "shhh", no heavy low boom)
+// edit these numbers to change how it sounds
+let BLOW = {
+  hp: 300,                       // cuts the low rumble, so it does not sound thick
+  lpFrom: 2600, lpTo: 900,       // soft top end that closes while blowing, so the hiss fades away
+  rise: 0.16, decay: 0.14,       // how slowly it swells and fades (seconds)
+  turb: 0.45,                    // how much the air flutters (0 = steady, 1 = very fluttery)
+  level: 0.59                    // volume
+};
+
+function blowSynth() {
+  try {
+    if (!ensureAudio()) return;
+    const B = BLOW;
     const t = audioCtx.currentTime;
-    const dur = 0.5 + Math.random() * 0.1;
+    const dur = B.rise + B.decay * 4;
+
     const src = audioCtx.createBufferSource();
     src.buffer = noiseBuf;
+    src.loop = true;
 
     const hp = audioCtx.createBiquadFilter();
     hp.type = "highpass";
-    hp.frequency.value = 250;
-
-    const bp = audioCtx.createBiquadFilter();
-    bp.type = "bandpass";
-    bp.Q.value = 0.6;
-    const f0 = 2400 + Math.random() * 500;
-    bp.frequency.setValueAtTime(f0, t);
-    bp.frequency.exponentialRampToValueAtTime(f0 * 0.4, t + dur);
-
-    const air = audioCtx.createGain();
-    air.gain.setValueAtTime(0.0001, t);
-    air.gain.exponentialRampToValueAtTime(1.0, t + 0.06);
-    air.gain.exponentialRampToValueAtTime(0.55, t + dur * 0.45);
-    air.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    hp.Q.value = 0.5;
+    hp.frequency.value = B.hp;
 
     const lp = audioCtx.createBiquadFilter();
     lp.type = "lowpass";
-    lp.frequency.value = 700;
+    lp.Q.value = 0.5;
+    lp.frequency.setValueAtTime(B.lpFrom, t);
+    lp.frequency.exponentialRampToValueAtTime(B.lpTo, t + dur);
 
-    const body = audioCtx.createGain();
-    body.gain.setValueAtTime(0.0001, t);
-    body.gain.exponentialRampToValueAtTime(0.5, t + 0.08);
-    body.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-
+    // real breath is never steady: the air flutters up and down a little
     const flutter = audioCtx.createGain();
-    const pts = new Float32Array(10);
-    for (let i = 0; i < pts.length; i++) pts[i] = 0.65 + Math.random() * 0.35;
+    const pts = new Float32Array(Math.ceil(dur / 0.025));
+    let v = 1;
+    for (let i = 0; i < pts.length; i++) {
+      v = v * 0.5 + (1 - B.turb * Math.random()) * 0.5;
+      pts[i] = v;
+    }
     flutter.gain.setValueCurveAtTime(pts, t, dur);
 
-    const out = audioCtx.createGain();
-    out.gain.value = 1.4;
+    // slow swell and long fade: no sudden burst
+    const env = audioCtx.createGain();
+    env.gain.setValueAtTime(0, t);
+    env.gain.linearRampToValueAtTime(B.level, t + B.rise);
+    env.gain.setTargetAtTime(0, t + B.rise, B.decay);
 
-    src.connect(hp);  hp.connect(bp);  bp.connect(air);  air.connect(flutter);
-    src.connect(lp);  lp.connect(body); body.connect(flutter);
-    flutter.connect(out);
-    out.connect(audioCtx.destination);
+    src.connect(hp);
+    hp.connect(lp);
+    lp.connect(flutter);
+    flutter.connect(env);
+    env.connect(master);
 
-    src.start(t, Math.random() * 0.4);
-    src.stop(t + dur + 0.05);
+    src.start(t, Math.random() * 0.2);
+    src.stop(t + dur + 0.3);
+  } catch (e) {}
+}
+
+// the real blowing sound (assets/sound/blow.mp3)
+let blowBuf = null;
+function loadBlowSample() {
+  try {
+    if (!ensureAudio()) return;
+    fetch(BLOW_FILE)
+      .then(r => r.arrayBuffer())
+      .then(data => new Promise((ok, no) => audioCtx.decodeAudioData(data, ok, no)))
+      .then(buf => { blowBuf = buf; })
+      .catch(() => {});
+  } catch (e) {}
+}
+// used if the sound could not be decoded (for example when the page is opened as a plain file)
+const blowFallback = new Audio(BLOW_FILE);
+blowFallback.preload = "auto";
+
+function blowSound() {
+  try {
+    if (!ensureAudio()) return;
+    if (blowBuf) {
+      const src = audioCtx.createBufferSource();
+      src.buffer = blowBuf;
+      src.playbackRate.value = 0.94 + Math.random() * 0.14;   // a little different each tap
+      const g = audioCtx.createGain();
+      g.gain.value = BLOW_VOLUME;
+      src.connect(g);
+      g.connect(master);
+      src.start();
+      return;
+    }
+    const a = blowFallback.cloneNode();
+    a.volume = BLOW_VOLUME;
+    a.play().catch(() => blowSynth());
   } catch (e) {}
 }
 
@@ -372,8 +445,8 @@ function finish() {
   playSong();
   setTimeout(showAd, VIDEO_DELAY);
   busy = true;
-  counter.textContent = "all done! 🎉";
-  setPrompt("now tap the happy birthday topper 💗");
+  counter.textContent = "All done! 🎉";
+  setPrompt("Now tap the Happy Birthday topper 💗");
   topper.disabled = false;
   topper.classList.remove("locked");
   topper.classList.add("ready");
@@ -411,8 +484,7 @@ function buildChain(chain, topperCw) {
     const photo = document.createElement("div");
     photo.className = "photo";
     if (p && p.src) {
-      // give this card its photo's own real aspect ratio, so portraits stay
-      // tall and landscapes stay wide instead of being cropped into one shape
+
       photo.style.aspectRatio = p.w + " / " + p.h;
       const img = document.createElement("img");
       img.src = p.src;
@@ -512,7 +584,7 @@ topper.addEventListener("click", () => {
 
 updateCounter();
 
-// surprise! confetti + a little "ta-da" chime right as the cake first appears
+// surprise confetti
 function tadaSound() {
   try {
     const AC = window.AudioContext || window.webkitAudioContext;
@@ -520,7 +592,7 @@ function tadaSound() {
     const ctx = new AC();
     if (ctx.state === "suspended") ctx.resume();
     const t = ctx.currentTime;
-    const notes = [523.25, 659.25, 783.99, 1046.5]; // C5 E5 G5 C6 - bright little fanfare
+    const notes = [523.25, 659.25, 783.99, 1046.5];
     notes.forEach((f, i) => {
       const st = t + i * 0.1;
       const osc = ctx.createOscillator();
@@ -541,4 +613,6 @@ function tadaSound() {
 setTimeout(() => {
   confetti();
   tadaSound();
-}, 400); // a small beat after the page loads, right as the cake is revealed
+}, 400);
+
+loadBlowSample();
