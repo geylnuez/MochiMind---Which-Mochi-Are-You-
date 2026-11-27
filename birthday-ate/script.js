@@ -25,16 +25,16 @@ const PHOTOS = [
 ];
 
 const MESSAGE_TITLE = "Happy 23rd Birthday!";
-const MESSAGE_TEXT  = `Happiest birthday to my love, my safe place, and one of the biggest blessings in my life! 🥹❤️
+const MESSAGE_TEXT  = `happiest birthday to my love, my safe place, and one of the biggest blessings in my life! 🥹❤️
 
-I just want you to know how grateful I am to have you. Thank you for always being there for me, for listening to me, understanding me, and staying by my side through everything. You're more than just a friend to me; you're someone I can always count on, someone who feels like home.
+i just want you to know how grateful i am to have you. thank you for always being there for me, for listening to me, understanding me, and staying by my side through everything. you're more than just a friend to me, you're someone i can always count on, someone who feels like home.
 
-I hope life gives you all the happiness, love, and blessings that your heart deserves. May all your silent prayers come true, and may you never lose the beautiful person that you are. I also hope you never lose that sparkle in you, that light that makes you YOU, not even for a guy or anyone who comes into your life. Never dim your light just to make someone else comfortable. Always choose yourself, your happiness, and the things that make you shine.
+i hope life gives you all the happiness, love, and blessings that your heart deserves. may all your silent prayers come true, and may you never lose the beautiful person that you are. i also hope you never lose that sparkle in you, that light that makes you you, not even for a guy or anyone who comes into your life. never dim your light just to make someone else comfortable. always choose yourself, your happiness, and the things that make you shine.
 
-Please know that I'll always be here for you, just as you've always been there for me. You deserve nothing but genuine love, happiness, and all the beautiful things life has to offer.
+please know that i'll always be here for you, just as you've always been there for me. you deserve nothing but genuine love, happiness, and all the beautiful things life has to offer.
 
-Enjoy your special day! I love you so much, my love! Always remember that you have someone in me, no matter what. Happy birthday! ❤️🥂`;
-const MESSAGE_FROM  = "— from me";
+enjoy your special day! i love you so much, my love! always remember that you have me, no matter what. happy birthday! ❤️🥂`;
+const MESSAGE_FROM  = "— from gracieeeeee";
 
 const SONG_FILE  = "assets/song/song.mp3";
 const SONG_START = 98;
