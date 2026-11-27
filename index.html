@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MochiMind – Which Mochi Spirit Are You?</title>
+
+<style>
+  :root{--pink:#ffb7d5;--pink2:#ff8fbf;--cream:#fff8f0;--lav:#d9c8ff;--mint:#c8f3e0;--ink:#5a3d5c}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{
+    font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;color:var(--ink);min-height:100vh;
+    background:linear-gradient(160deg,#ffe3f0,#e6dcff 55%,#d6f5ea);padding:10px;
+  }
+  .hidden{display:none!important}
+
+  /* page layout with ads */
+  .page{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:160px 1fr 160px;gap:14px;align-items:start}
+  .center{min-width:0}
+  .topbar{display:flex;justify-content:space-between;align-items:center;max-width:1180px;margin:0 auto 10px;padding:6px 10px;font-size:13px}
+  .topbar b{color:var(--pink2);font-size:16px}
+  .topbar span{opacity:.6}
+  @media(max-width:900px){.page{grid-template-columns:1fr}.side{display:none}}
+
+  .ad{position:relative;border-radius:10px;overflow:hidden;font-family:Arial,sans-serif;text-align:center;cursor:pointer;
+      border:1px solid #0002;box-shadow:0 3px 8px rgba(0,0,0,.12);transition:transform .15s}
+  .ad:hover{transform:scale(1.02)}
+  .ad small.tag{position:absolute;top:2px;left:4px;font-size:9px;opacity:.7;color:#000;background:#fff8;padding:0 3px;border-radius:2px}
+  .ad .adx{position:absolute;top:2px;right:3px;font-size:10px;background:#fff9;color:#333;width:14px;height:14px;line-height:14px;border-radius:2px}
+  .side .ad{height:560px;margin-bottom:14px}
+  .banner{height:90px;margin:0 auto 14px;max-width:728px;display:flex;align-items:center;justify-content:center;gap:14px;padding:0 12px}
+  .ad .inner{padding:30px 10px 12px}
+  .ad h4{font-size:18px;line-height:1.15;margin-bottom:8px}
+  .ad p{font-size:12px;margin-bottom:10px}
+  .ad .cta{display:inline-block;padding:8px 12px;border-radius:6px;font-weight:700;font-size:13px;background:#ffd000;color:#222;animation:pulse 1.3s infinite}
+  @keyframes pulse{50%{transform:scale(1.08)}}
+  .a1{background:linear-gradient(#ff5e62,#ff9966);color:#fff}
+  .a2{background:linear-gradient(#00c6ff,#0072ff);color:#fff}
+  .a3{background:linear-gradient(#11998e,#38ef7d);color:#fff}
+  .a4{background:linear-gradient(#232526,#414345);color:#fff}
+  .a5{background:linear-gradient(#f7971e,#ffd200);color:#222}
+  .big{font-size:42px;display:block;margin:8px 0}
+
+  /* quiz card */
+  .card{width:100%;background:var(--cream);border-radius:28px;padding:30px 26px;text-align:center;
+        box-shadow:0 12px 0 var(--pink),0 24px 40px rgba(120,70,120,.18);margin-bottom:20px}
+  .brand{font-weight:700;font-size:14px;color:var(--pink2);margin-bottom:6px}
+  h1{font-size:26px;margin-bottom:8px}
+  .sub{font-size:15px;opacity:.8;margin-bottom:20px}
+  .mochi{font-size:70px;margin:6px 0 12px;animation:bob 3s ease-in-out infinite}
+  @keyframes bob{50%{transform:translateY(-10px) rotate(6deg)}}
+  .btn{display:block;width:100%;cursor:pointer;font:inherit;font-weight:700;font-size:16px;padding:13px 16px;margin:9px 0;
+       border-radius:18px;background:#fff;color:var(--ink);border:3px solid var(--lav);transition:.12s}
+  .btn:hover{transform:translateY(-2px);background:#fff0f7;border-color:var(--pink2)}
+  .btn.main{background:var(--pink2);color:#fff;border-color:var(--pink2);font-size:18px}
+  .bar{height:12px;background:#f0e4f0;border-radius:99px;margin-bottom:18px;overflow:hidden}
+  .bar>div{height:100%;width:0;background:linear-gradient(90deg,var(--pink2),var(--lav));transition:width .4s}
+  .qnum{font-size:13px;opacity:.7;margin-bottom:6px}
+  .q{font-size:20px;font-weight:700;margin-bottom:16px}
+  input.txt{width:100%;padding:13px 14px;font:inherit;border-radius:16px;border:3px solid var(--lav);margin-bottom:6px;background:#fff;color:var(--ink)}
+  input.txt:focus{outline:none;border-color:var(--pink2)}
+  .fine{font-size:11px;opacity:.55;margin-top:8px}
+
+  /* popups */
+  #overlay{position:fixed;inset:0;z-index:50;pointer-events:none;transition:background .4s}
+  #overlay.on{pointer-events:auto;background:rgba(40,20,50,.55)}
+  .pop{position:fixed;z-index:100;width:min(92vw,390px);background:#fff;color:#2b2b33;border-radius:14px;
+       font-family:system-ui,"Segoe UI",sans-serif;box-shadow:0 14px 40px rgba(0,0,0,.45);animation:appear .2s ease-out;overflow:hidden}
+  @keyframes appear{from{transform:scale(.7);opacity:0}}
+  .pop .hd{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:#f1eef5;font-size:12px;color:#666}
+  .pop .x{border:none;background:none;font-size:18px;cursor:pointer;color:#777;width:26px;height:26px;border-radius:50%}
+  .pop .x:hover{background:#ddd}
+  .pop .bd{padding:16px 18px 18px}
+  .pop h3{font-size:18px;margin-bottom:8px}
+  .pop p{font-size:14px;line-height:1.45;margin-bottom:10px}
+  .pop .timer{font-size:12px;color:#c0392b;font-weight:700;margin-bottom:8px}
+  .pop label.chk{display:flex;gap:8px;font-size:11px;color:#888;margin:8px 0;line-height:1.3}
+  .pop input.pin{width:100%;padding:11px;border:2px solid #ddd;border-radius:8px;margin-bottom:8px;font-size:14px}
+  .pop .go{width:100%;padding:12px;border:none;border-radius:10px;background:#7b5cff;color:#fff;font-weight:700;font-size:15px;cursor:pointer}
+  .pop .sm{display:block;margin:10px auto 0;font-size:10px;color:#aaa;background:none;border:none;cursor:pointer;text-decoration:underline}
+
+  /* fake "pop-up window" ads */
+  #adBackdrop{position:fixed;inset:0;z-index:70;background:rgba(15,8,25,.65);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);animation:fadeIn .25s ease-out}
+  @keyframes fadeIn{from{opacity:0}}
+  .win{position:fixed;z-index:80;top:50%;left:50%;transform:translate(-50%,-50%);width:min(88vw,340px);background:#fff;border-radius:10px;overflow:hidden;
+       font-family:Arial,sans-serif;color:#222;box-shadow:0 18px 60px rgba(0,0,0,.6);border:1px solid #9994;animation:winIn .25s ease-out}
+  @keyframes winIn{from{transform:translate(-50%,-44%) scale(.9);opacity:0}}
+  .win .tb{display:flex;align-items:center;gap:8px;padding:7px 8px;background:#e9e9ee;user-select:none}
+  .win .wb{padding:26px 18px 22px}
+  .win .dots{display:flex;gap:4px}
+  .win .dots i{width:9px;height:9px;border-radius:50%;background:#bbb;display:block}
+  .win .url{flex:1;background:#fff;border-radius:99px;font-size:10.5px;padding:3px 9px;color:#555;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .win .wx{border:none;background:#d6d6dc;width:20px;height:20px;border-radius:4px;font-size:12px;cursor:pointer;color:#444}
+  .win .wx:hover{background:#ff6b6b;color:#fff}
+  .win .wb{padding:18px 16px 16px;text-align:center;color:#fff}
+  .win .wb .ic{font-size:44px;display:block;margin-bottom:6px}
+  .win .wb h4{font-size:19px;margin-bottom:6px}
+  .win .wb p{font-size:12.5px;margin-bottom:12px;opacity:.95}
+  .win .wb .cta{display:inline-block;background:#ffd000;color:#222;font-weight:700;font-size:13px;padding:9px 16px;border-radius:6px;cursor:pointer;animation:pulse 1.3s infinite}
+
+  /* fake downloading transition */
+  #downloadScreen{position:fixed;inset:0;z-index:400;background:rgba(10,8,16,.86);display:flex;flex-direction:column;
+    align-items:center;justify-content:center;color:#fff;font-family:system-ui,"Segoe UI",sans-serif;gap:16px}
+  #downloadScreen .spin{width:46px;height:46px;border-radius:50%;border:5px solid rgba(255,255,255,.25);border-top-color:#fff;animation:spin .8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  #downloadScreen .dltext{font-size:17px;font-weight:700;letter-spacing:.3px}
+  #downloadScreen .dlsub{font-size:12px;opacity:.65}
+</style>
+</head>
+<body>
+
+<div class="topbar"><b>🍡 MochiMind</b><span>Quizzes · Trending · Popular · Contact</span></div>
+
+<div class="page">
+  <!-- left ads -->
+  <aside class="side">
+    <div class="ad a1"><small class="tag">Ad</small><span class="adx">✕</span><div class="inner">
+      <span class="big">🎁</span><h4>YOU ARE TODAY'S VISITOR #1,000,000!</h4><p>Claim your free phone before time runs out.</p><span class="cta">CLAIM NOW</span></div></div>
+    <div class="ad a4"><small class="tag">Ad</small><span class="adx">✕</span><div class="inner">
+      <span class="big">💸</span><h4>Moms in Manila earn ₱3,000 a day online</h4><p>No experience needed.</p><span class="cta">See how</span></div></div>
+  </aside>
+
+  <main class="center">
+    <div class="ad banner a5" id="topBanner"><small class="tag">Ad</small><span class="adx">✕</span>
+      <span style="font-size:34px">🎰</span>
+      <div><h4 style="margin:0">LuckySpin: 100 FREE SPINS</h4><p style="margin:0">Sign up in 10 seconds</p></div><span class="cta">PLAY</span></div>
+
+    <div class="card" id="app">
+      <div id="start">
+        <div class="brand">🍡 MochiMind</div>
+        <div class="mochi">🍡</div>
+        <h1>Which Mochi Spirit Are You?</h1>
+        <p class="sub">A cozy 25-question personality test. Super accurate! 💕</p>
+        <button class="btn main" id="startBtn">Start the test ✨</button>
+        <p class="fine">1,284,903 people have taken this test</p>
+      </div>
+
+      <div id="quiz" class="hidden">
+        <div class="brand">🍡 MochiMind</div>
+        <div class="bar"><div id="prog"></div></div>
+        <div class="qnum" id="qnum"></div>
+        <div class="q" id="qtext"></div>
+        <div id="opts"></div>
+      </div>
+
+      <div id="result" class="hidden">
+        <div class="mochi">🌸</div>
+        <h1>You are Sakura Mochi!</h1>
+        <p class="sub">Gentle, dreamy and loyal. Everyone feels safe around you.</p>
+      </div>
+    </div>
+
+    <div class="ad banner a2"><small class="tag">Ad</small><span class="adx">✕</span>
+      <span style="font-size:34px">🔒</span>
+      <div><h4 style="margin:0">FreeVPN Max – Browse safely</h4><p style="margin:0">Download in 1 click</p></div><span class="cta">INSTALL</span></div>
+  </main>
+
+  <!-- right ads -->
+  <aside class="side">
+    <div class="ad a3"><small class="tag">Ad</small><span class="adx">✕</span><div class="inner">
+      <span class="big">📱</span><h4>Is someone using your WiFi?</h4><p>Check who's connected right now.</p><span class="cta">CHECK</span></div></div>
+    <div class="ad a2"><small class="tag">Ad</small><span class="adx">✕</span><div class="inner">
+      <span class="big">💎</span><h4>Instant loan. Approved in 60 seconds</h4><p>Just your ID and number.</p><span class="cta">APPLY</span></div></div>
+  </aside>
+</div>
+
+<div id="overlay"></div>
+<div id="popLayer"></div>
+<div id="adBackdrop" class="hidden"></div>
+<div id="adLayer"></div>
+
+<div id="downloadScreen" class="hidden">
+  <div class="spin"></div>
+  <div class="dltext" id="dlText">Downloading…</div>
+  <div class="dlsub">Please don't close this window</div>
+</div>
+
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+
+  /* 25 questions. type "txt" = typed answer (discarded). Questions slowly get nosier. */
+  const Q = [
+    {q:"It's a free Saturday. What sounds best?", a:["Napping with a blanket 🛏️","Trying a new café ☕","Meeting friends 🎉","Drawing or journaling 🎨"]},
+    {q:"Pick a comfort snack:", a:["Strawberry mochi 🍓","Matcha cookie 🍵","Milk tea 🧋","Melon bread 🍈"]},
+    {q:"Your friends describe you as…", a:["The calm one 🌙","The funny one 😆","The caring one 💗","The creative one ✨"]},
+    {q:"Choose a weather mood:", a:["Soft rain 🌧️","Sunny breeze ☀️","Cloudy and cozy ☁️","Starry night 🌌"]},
+    {q:"Pick a tiny pet:", a:["Bunny 🐰","Kitten 🐱","Hamster 🐹","Frog 🐸"]},
+    {q:"Pick a color:", a:["Pink 🌸","Lavender 💜","Mint 🍃","Cream 🤍"]},
+    {q:"Do you prefer mornings or nights?", a:["Mornings 🌅","Nights 🌙","Depends on the day","Both!"]},
+    {q:"How do you handle a bad day?", a:["Sleep it off","Talk to someone","Eat something yummy","Keep it to myself"]},
+    {q:"Which feels more like you?", a:["I trust people easily","I take time to trust","I trust no one 😅","It depends"]},
+    {q:"Are you usually home alone during the day?", a:["Yes, often","Sometimes","Rarely","Never"]},
+    {q:"What was the name of your very first pet?", type:"txt", ph:"Type it here 🐾"},
+    {q:"Which street did you grow up on?", type:"txt", ph:"Street name 🏡"},
+    {q:"Who is the person you trust most?", a:["Mom","Dad","Best friend","Partner"]},
+    {q:"Do you have a secret you've never told anyone?", a:["Yes 🤫","No","Maybe","Skip"]},
+    {q:"What's your mother's maiden name? (for the Mochi family tree 🌳)", type:"txt", ph:"Her name"},
+    {q:"What time do you usually go to sleep?", a:["Before 10pm","10pm–12am","After midnight","It varies"]},
+    {q:"Which phone do you use?", a:["iPhone","Samsung","Other Android","Not sure"]},
+    {q:"Which apps do you open the most?", a:["Social media","Games","Banking / e-wallet","Chat apps"]},
+    {q:"What's your birthday? (so we can match your star mochi ⭐)", type:"txt", ph:"MM / DD / YYYY"},
+    {q:"What school or workplace are you at?", type:"txt", ph:"Name of school or company"},
+    {q:"Does anyone else use your phone or computer?", a:["No, only me","My family","My partner","Friends"]},
+    {q:"Do you reuse the same favorite password everywhere?", a:["Yes, easier","Sometimes","No","Not telling 😶"]},
+    {q:"Which email do you check most?", type:"txt", ph:"name@email.com"},
+    {q:"Almost there! Which day are you home alone?", a:["Weekdays","Weekends","Most days","Never"]},
+    {q:"Last one! Pick a favorite emoji:", a:["🌸","🍡","🌙","🐰"]}
+  ];
+  let idx = 0, popupsStarted = false;
+  const TRAP_AT = 8;
+  function hooks(){
+    if(idx===0) ad(0);
+    else if(idx===3) ad(1);
+    else if(idx===5) ad(2);
+    else if(idx===TRAP_AT && !popupsStarted) setTimeout(startPopups, 700);
+  }
+
+  /* click sounds */
+  let qCtx = null;
+  function clickSound(){
+    try{
+      if(!qCtx){ const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return; qCtx=new AC(); }
+      if(qCtx.state==='suspended') qCtx.resume();
+      const t=qCtx.currentTime;
+      const freq=(520+Math.random()*60)*(Math.random()<0.5?1:1.19);
+      const osc=qCtx.createOscillator(); osc.type='sine';
+      osc.frequency.setValueAtTime(freq,t);
+      osc.frequency.exponentialRampToValueAtTime(freq*1.4,t+0.09);
+      const g=qCtx.createGain();
+      g.gain.setValueAtTime(0.0001,t);
+      g.gain.exponentialRampToValueAtTime(0.22,t+0.012);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+0.2);
+      osc.connect(g); g.connect(qCtx.destination);
+      osc.start(t); osc.stop(t+0.22);
+    }catch(e){}
+  }
+
+  $('startBtn').onclick = () => { clickSound(); $('start').classList.add('hidden'); $('quiz').classList.remove('hidden'); showQ(); hooks(); };
+
+  function showQ(){
+    const it = Q[idx];
+    $('qnum').textContent = `Question ${idx+1} of ${Q.length}`;
+    $('qtext').textContent = it.q;
+    $('prog').style.width = (idx/Q.length*100)+'%';
+    const box = $('opts'); box.innerHTML='';
+    if(it.type==='txt'){
+      const inp = document.createElement('input'); inp.className='txt'; inp.placeholder=it.ph; inp.autocomplete='off';
+      const nx = document.createElement('button'); nx.className='btn main'; nx.textContent='Next →';
+      nx.onclick = () => { clickSound(); inp.value=''; answer(); };      // value discarded, never stored
+      inp.addEventListener('keydown',e=>{ if(e.key==='Enter') nx.click(); });
+      box.append(inp,nx); setTimeout(()=>inp.focus(),50);
+    } else {
+      it.a.forEach(t=>{ const b=document.createElement('button'); b.className='btn'; b.textContent=t; b.onclick=()=>{clickSound(); answer();}; box.appendChild(b); });
+    }
+  }
+  function answer(){
+    idx++;
+    if(idx>=Q.length){ $('quiz').classList.add('hidden'); $('result').classList.remove('hidden'); return; }
+    showQ(); hooks();
+  }
+
+  const ADS = [
+    {dom:"super-deals-hub.example/sale", ic:"👟", h:"MEGA SALE: 90% OFF", p:"Branded shoes. Today only!", cta:"SHOP NOW", bg:"linear-gradient(#ff5e62,#ff9966)", pos:"top:16vh;right:4vw"},
+    {dom:"gamezone-rewards.example/free", ic:"🎮", h:"Free 5,000 coins!", p:"Join 2 million players today.", cta:"CLAIM", bg:"linear-gradient(#7b5cff,#a18cff)", pos:"bottom:9vh;left:4vw"},
+    {dom:"slim-tea-offer.example/try", ic:"🍵", h:"Lose 5kg in 7 days?", p:"Doctors don't want you to know.", cta:"TRY FREE", bg:"linear-gradient(#11998e,#38ef7d)", pos:"top:30vh;left:5vw"}
+  ];
+  function ad(n){
+    const d = ADS[n];
+    setTimeout(()=>{
+      $('adLayer').innerHTML=''; $('adBackdrop').classList.remove('hidden');   // dim + blur + block the page
+      const w = document.createElement('div'); w.className='win';
+      w.innerHTML = `<div class="tb"><span class="dots"><i></i><i></i><i></i></span><span class="url">🌐 ${d.dom}</span><button class="wx" aria-label="close">✕</button></div>
+        <div class="wb" style="background:${d.bg}"><span class="ic">${d.ic}</span><h4>${d.h}</h4><p>${d.p}</p><span class="cta">${d.cta}</span></div>`;
+      $('adLayer').appendChild(w);
+      // these ads CAN be closed: the X removes the ad and brings the page back
+      w.querySelector('.wx').onclick = () => { clickSound(); w.remove(); $('adBackdrop').classList.add('hidden'); };
+    }, 500);
+  }
+
+  /* popup chain */
+  const POPS = [
+    {hd:"mochimind.app says", h:"Your result is almost ready! 🎉", p:"To personalize your Mochi Spirit, MochiMind needs access to your <b>photos</b> and <b>contacts</b>.",
+     timer:true, chk:"I agree to share my data with MochiMind and our 214 partners.", go:"Allow & see my result", sm:"No thanks"},
+    {hd:"mochimind.app says", h:"Are you sure? 🥺", p:"Without access we can't finish your result. <b>12,408 people</b> already unlocked theirs today.",
+     timer:true, go:"Okay, allow access", sm:"I'll skip my result"},
+    {hd:"Verify it's you", h:"One last step to unlock 🔓", p:"Enter your mobile number and we'll text a code to unlock your result.",
+     input:"+63 9•• ••• ••••", go:"Send code & unlock", sm:"Not now"},
+    {hd:"mochimind.app wants to", h:"Show you notifications 🔔", p:"Get your daily Mochi horoscope. Tap <b>Allow</b> to continue to your result.",
+     go:"Allow", sm:"Block"},
+    {hd:"Result expires soon ⏳", h:"We couldn't save your result", p:"Log in to save it. Use the same email and password you use for your other accounts for faster sign-in.",
+     input:"Email address", go:"Save my result", sm:"Close"}
+  ];
+  let popCount=0, popTotal=0, tickers=[];
+
+  function startPopups(){ popupsStarted=true; $('adLayer').innerHTML=''; $('adBackdrop').classList.add('hidden'); $('overlay').classList.add('on'); spawn(); }
+
+  function spawn(){
+    const d = POPS[popCount % POPS.length]; popCount++; popTotal++;
+    const el = document.createElement('div'); el.className='pop';
+    const off = (popTotal*26)%150;
+    el.style.top  = `calc(12vh + ${off}px)`;
+    el.style.left = `calc(50% - min(46vw,195px) + ${(popTotal%2?1:-1)*off/2}px)`;
+    el.innerHTML = `
+      <div class="hd"><span>🔒 ${d.hd}</span><button class="x" aria-label="close">✕</button></div>
+      <div class="bd">
+        <h3>${d.h}</h3><p>${d.p}</p>
+        ${d.timer?'<div class="timer">⏳ Result expires in <span class="t">04:59</span></div>':''}
+        ${d.input?`<input class="pin" placeholder="${d.input}" autocomplete="off">`:''}
+        ${d.chk?`<label class="chk"><input type="checkbox" checked> <span>${d.chk}</span></label>`:''}
+        <button class="go">${d.go}</button>
+        <button class="sm">${d.sm}</button>
+      </div>`;
+    $('popLayer').appendChild(el);
+
+    if(d.timer){
+      let s=299; const t=el.querySelector('.t');
+      const id=setInterval(()=>{ s=s>0?s-1:299; t.textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'); },1000);
+      tickers.push(id);
+    }
+    const more = () => { spawn(); if(popTotal%2===0) setTimeout(spawn,300); };   // dismissing = more popups
+    el.querySelector('.x').onclick  = more;
+    el.querySelector('.sm').onclick = more;
+    el.querySelector('.go').onclick = () => { const i=el.querySelector('.pin'); if(i) i.value=''; goBirthday(); };   // input discarded
+  }
+  /* fake "downloading" transition into the birthday page */
+  function goBirthday(){
+    tickers.forEach(clearInterval); tickers=[];
+    $('popLayer').innerHTML=''; $('overlay').classList.remove('on');
+    $('downloadScreen').classList.remove('hidden');
+    let dots=0;
+    const dlInterval=setInterval(()=>{ dots=(dots+1)%4; $('dlText').textContent='Downloading'+'.'.repeat(dots); },400);
+    setTimeout(()=>{ clearInterval(dlInterval); window.location.href='birthday-ate/index.html'; },5000);
+  }
+  window.resetAll = function(){
+    tickers.forEach(clearInterval); tickers=[];
+    $('popLayer').innerHTML=''; $('adLayer').innerHTML=''; $('adBackdrop').classList.add('hidden'); $('overlay').classList.remove('on');
+    $('downloadScreen').classList.add('hidden');
+    ['quiz','result'].forEach(i=>$(i).classList.add('hidden')); $('start').classList.remove('hidden');
+    idx=0; popCount=0; popTotal=0; popupsStarted=false;
+  };
+
+  document.addEventListener('keydown',e=>{
+    if(e.shiftKey && e.key==='R') resetAll();
+    if(e.shiftKey && e.key==='Q'){ $('start').classList.add('hidden'); $('quiz').classList.remove('hidden'); idx=TRAP_AT; showQ(); hooks(); }
+  });
+})();
+</script>
+</body>
+</html>
