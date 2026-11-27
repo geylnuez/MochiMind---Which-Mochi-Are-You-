@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Happy Birthday!</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Quicksand:wght@500;700&family=Caveat:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- CAKE + CANDLES  -->
+  <main id="scene-cake" class="scene active">
+    <p id="prompt" class="prompt">tap the candles to blow them out 🕯️</p>
+
+    <div class="cake" id="cake">
+      <div class="stand"></div>
+      <div class="body">
+        <div class="swoosh"></div>
+        <div class="sprinkles" id="sprinkles"></div>
+      </div>
+      <div class="top" id="top">
+        <div class="top-sprinkles" id="topSprinkles"></div>
+        <button id="topper" class="topper locked" disabled aria-label="Open birthday surprise">
+          <span class="plaque">Happy<br />Birthday</span>
+          <span class="pole"></span>
+        </button>
+      </div>
+    </div>
+
+    <p id="counter" class="counter">23 candles left</p>
+  </main>
+
+  <!-- MONEY CAKE ATAKE -->
+  <section id="scene-photos" class="scene">
+    <div class="scroll-track" id="track"></div>
+
+    <div class="pull-stage">
+      <div class="slot" id="slot"></div>
+      <div class="pull-clip" id="clip">
+        <div class="pull-chain" id="chain"></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="scroll-hint hide" id="hint"><span>scroll down to pull ↓</span></div>
+
+  <!-- VIDEO POP-UP  -->
+  <div class="ad-popup" id="adPopup">
+    <div class="ad-card">
+      <button class="ad-close" id="adClose" aria-label="Close video">×</button>
+      <video id="adVideo" playsinline controls preload="auto"></video>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
